@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors — 8-Bit Arcade</title>
+  <meta name="description" content="An 8-bit retro arcade edition of Rock-Paper-Scissors featuring chiptunes, CRT screen effects, and pixel graphics." />
+  
+  <!-- Retro Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Custom Retro Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-trail" id="cursorTrail"></div>
+
+  <!-- CRT Monitor Overlays -->
+  <div class="grain-overlay"></div>
+  <div class="vignette"></div>
+  <div class="scanlines"></div>
+  <div class="crt-bezel-shadow"></div>
+
+  <!-- Arcade Screen Wrapper -->
+  <main class="arcade-cabinet">
+    
+    <!-- Header Nav -->
+    <header class="arcade-header">
+      <div class="header-left">
+        <a href="../Portfolio-Website/index.html" class="back-link">
+          &lt; ESC PORTFOLIO
+        </a>
+      </div>
+      <div class="header-logo blinking">
+        INSERT COIN
+      </div>
+      <div class="header-actions">
+        <button id="soundToggle" class="arcade-btn-small" title="Mute/Unmute Audio">
+          <i class="bi bi-volume-up-fill" id="soundIcon"></i>
+        </button>
+        <button id="rulesBtn" class="arcade-btn-small" title="How to play">
+          HELP
+        </button>
+      </div>
+    </header>
+
+    <!-- Title Section -->
+    <section class="title-section">
+      <h1 class="arcade-title">8-BIT SHOWDOWN</h1>
+      <p class="arcade-subtitle">PLAYER vs CPU CONSOLE</p>
+    </section>
+
+    <!-- Mode Select Panel -->
+    <div class="mode-container">
+      <div class="mode-switch-wrapper">
+        <button id="modeClassic" class="mode-btn active" data-mode="classic">
+          CLASSIC DUEL
+        </button>
+        <button id="modeGuess" class="mode-btn" data-mode="guess">
+          GUESS HAND
+        </button>
+      </div>
+      <div id="modeDescription" class="mode-desc">
+        DUEL TO THE DEATH! FIRST TO DESTRUCT THE CPU'S 5 LIVES WINS!
+      </div>
+    </div>
+
+    <!-- Battle Stage -->
+    <section class="arena-section">
+      <!-- Player Card -->
+      <div class="arena-card player-stage">
+        <div class="stage-label">PLAYER.01</div>
+        <div class="stage-hand" id="playerHandPlaceholder">
+          <div class="placeholder-icon">?</div>
+        </div>
+        <!-- Health meter -->
+        <div class="heart-meter" id="playerHearts">
+          <!-- Filled hearts will be injected dynamically -->
+        </div>
+      </div>
+
+      <div class="arena-vs">
+        <div class="vs-circle">VS</div>
+      </div>
+
+      <!-- CPU Card -->
+      <div class="arena-card cpu-stage">
+        <div class="stage-label">CPU.00</div>
+        <div class="stage-hand" id="cpuHandPlaceholder">
+          <div class="placeholder-icon">?</div>
+        </div>
+        <!-- Health meter -->
+        <div class="heart-meter" id="cpuHearts">
+          <!-- Filled hearts will be injected dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Status / Result Banner -->
+    <div id="resultBanner" class="result-banner hidden">
+      <h2 id="resultText" class="result-text">WINNER!</h2>
+      <p id="resultDetail" class="result-detail">ROCK DESTROYS SCISSORS</p>
+      <button id="restartGameBtn" class="arcade-btn-small hidden" style="margin-top: 0.8rem; font-size: 0.75rem;">PLAY AGAIN</button>
+    </div>
+
+    <!-- Gameplay Controls (Choice Cards) -->
+    <section class="choices-section">
+      <!-- Card: Rock -->
+      <button class="choice-card" data-choice="rock" id="btn-rock">
+        <div class="card-inner">
+          <div class="card-visual">
+            <svg viewBox="0 0 16 16" class="choice-svg" shape-rendering="crispEdges">
+              <!-- Outline -->
+              <path d="M 4 3 h 8 v 2 h 2 v 6 h -2 v 2 h -8 v -2 h -2 v -6 h 2 Z" fill="#000" />
+              <!-- Rock Body -->
+              <path d="M 5 4 h 6 v 2 h 2 v 4 h -2 v 2 h -6 v -2 h -2 v -4 h 2 Z" fill="#8c8c94" />
+              <!-- Highlights -->
+              <rect x="5" y="4" width="3" height="2" fill="#c0c0c8" />
+              <rect x="5" y="6" width="1" height="4" fill="#c0c0c8" />
+              <rect x="8" y="8" width="3" height="2" fill="#585860" />
+            </svg>
+          </div>
+          <div class="card-footer">
+            <span class="card-num">A</span>
+            <span class="card-label">ROCK</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Card: Paper -->
+      <button class="choice-card" data-choice="paper" id="btn-paper">
+        <div class="card-inner">
+          <div class="card-visual">
+            <svg viewBox="0 0 16 16" class="choice-svg" shape-rendering="crispEdges">
+              <!-- Outline -->
+              <path d="M 3 2 h 8 v 3 h 3 v 9 h -11 Z" fill="#000" />
+              <!-- Paper Body -->
+              <path d="M 4 3 h 6 v 2 h 2 v 8 h -8 Z" fill="#f5deb3" />
+              <!-- Folded Corner -->
+              <path d="M 10 3 h 2 v 2 h -2 Z" fill="#cfae96" />
+              <!-- Lines on paper -->
+              <rect x="5" y="6" width="6" height="1" fill="#e07a5f" opacity="0.7" />
+              <rect x="5" y="8" width="6" height="1" fill="#e07a5f" opacity="0.7" />
+              <rect x="5" y="10" width="6" height="1" fill="#e07a5f" opacity="0.7" />
+            </svg>
+          </div>
+          <div class="card-footer">
+            <span class="card-num">B</span>
+            <span class="card-label">PAPER</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Card: Scissors -->
+      <button class="choice-card" data-choice="scissor" id="btn-scissor">
+        <div class="card-inner">
+          <div class="card-visual">
+            <svg viewBox="0 0 16 16" class="choice-svg" shape-rendering="crispEdges">
+              <!-- Outline handles -->
+              <rect x="1" y="9" width="5" height="5" fill="#000" />
+              <rect x="10" y="9" width="5" height="5" fill="#000" />
+              <!-- Red handles -->
+              <rect x="2" y="10" width="3" height="3" fill="#ff3366" />
+              <rect x="11" y="10" width="3" height="3" fill="#ff3366" />
+              <!-- Hollow holes inside handles -->
+              <rect x="3" y="11" width="1" height="1" fill="#fff" />
+              <rect x="12" y="11" width="1" height="1" fill="#fff" />
+              <!-- Blades outline -->
+              <path d="M 5 8 l 4 -5 h 2 l -4 5 Z" fill="#000" />
+              <path d="M 11 8 l -4 -5 h -2 l 4 5 Z" fill="#000" />
+              <!-- Blades body -->
+              <path d="M 5 8 l 3 -4 h 1 l -3 4 Z" fill="#e0e0e0" />
+              <path d="M 11 8 l -3 -4 h -1 l 3 4 Z" fill="#a0a0a0" />
+              <!-- Pivot pin -->
+              <rect x="7" y="7" width="2" height="2" fill="#000" />
+              <rect x="7" y="7" width="1" height="1" fill="#ffcc00" />
+            </svg>
+          </div>
+          <div class="card-footer">
+            <span class="card-num">C</span>
+            <span class="card-label">SCISSORS</span>
+          </div>
+        </div>
+      </button>
+    </section>
+
+    <!-- Scoreboard & Logs Dashboard -->
+    <section class="dashboard-section">
+      <!-- Stats / Score Card -->
+      <div class="dashboard-card stats-card">
+        <h3 class="card-title">CONSOLE STATS</h3>
+        <div class="score-display">
+          <div class="score-item">
+            <span class="score-val" id="scorePlayer">00</span>
+            <span class="score-lbl">PLAYER WINS</span>
+          </div>
+          <div class="score-divider">/</div>
+          <div class="score-item">
+            <span class="score-val" id="scoreCpu">00</span>
+            <span class="score-lbl">CPU WINS</span>
+          </div>
+        </div>
+        <div class="score-sub">
+          <span class="score-ties">TIE ROUNDS: <strong id="scoreTies">0</strong></span>
+          <button id="resetScores" class="text-btn">RESET ROM</button>
+        </div>
+      </div>
+
+      <!-- Logs / Terminal Card -->
+      <div class="dashboard-card logs-card">
+        <h3 class="card-title">MATCH LOGS</h3>
+        <div class="logs-container" id="logsContainer">
+          <div class="empty-logs">READY TO FIGHT... SELECT YOUR CARD BUTTON!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="game-footer-text">
+      SYSTEM.V778 - POWERED BY WEB AUDIO API
+    </footer>
+  </main>
+
+  <!-- Rules Dialog -->
+  <dialog id="rulesDialog" class="rules-dialog">
+    <div class="dialog-content">
+      <header class="dialog-header">
+        <h2>INSTRUCTION MANUAL</h2>
+        <button id="closeRulesBtn" class="close-btn">[X]</button>
+      </header>
+      <div class="dialog-body">
+        <h3>CONTROLS &amp; MODES</h3>
+        
+        <div class="rules-mode-block">
+          <h4>&gt; CLASSIC DUEL</h4>
+          <p>Standard Rock-Paper-Scissors rules. Deconstruct your opponent's 5 health lives to achieve game complete victory!</p>
+          <ul>
+            <li>ROCK smashes SCISSORS.</li>
+            <li>PAPER covers ROCK.</li>
+            <li>SCISSORS cuts PAPER.</li>
+          </ul>
+        </div>
+
+        <div class="rules-mode-block">
+          <h4>&gt; GUESS HAND (Tribute to Mini_Project.java)</h4>
+          <p>The CPU has secretly locked a weapon choice. Guess which card it is by clicking.</p>
+          <ul>
+            <li>Wrong guesses increase CPU score counter (Wrong Guesses).</li>
+            <li>Guessing correctly reveals the CPU's card, plays victory theme, and loads a new secret hand.</li>
+          </ul>
+        </div>
+
+        <h3>8-BIT SOUND CHIP</h3>
+        <p>Dynamic audio generated in real time. For authentic 8-bit chiptune sound waves, please ensure your sound is enabled via the top bar sound toggle!</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
